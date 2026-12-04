@@ -182,7 +182,7 @@ namespace DuplicatesFinder
             adapter.SelectCommand = command;
             adapter.Fill(table);
             return table.AsEnumerable()
-                .GroupBy(row => row.Field<string>("Ext") ?? string.Empty)
+                .GroupBy(row => row.Field<string>("Ext") ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(
                     group => group.Key,
                     group => group.Select(row => row.Field<string>(ColumnName.path)!).ToList(),
@@ -200,7 +200,7 @@ namespace DuplicatesFinder
             adapter.SelectCommand = command;
             adapter.Fill(table);
             return table.AsEnumerable()
-                .GroupBy(row => row.Field<string>("Name") ?? string.Empty)
+                .GroupBy(row => row.Field<string>("Name") ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(
                     group => group.Key,
                     group => group.Select(row => row.Field<string>(ColumnName.path)!).ToList(),

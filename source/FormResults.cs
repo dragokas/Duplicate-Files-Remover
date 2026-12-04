@@ -59,8 +59,25 @@ namespace DuplicatesFinder
             _elapsedTimeWatcher.Start();
 
             List<string> pathListToCompare = _searchSettings.ListToCompare.Select(x => x.Path).ToList();
-            await SearchEngineManager.Search(pathListToCompare);
+            try
+            {
+                await SearchEngineManager.Search(pathListToCompare);
+                CompareFoundFiles();
+            }
+            catch (Exception ex)
+            {
+                // an unobserved exception here would leave the form frozen with the buttons disabled
+                BeginInvoke(() => Globals.ReportError(ex));
+            }
 
+            _elapsedTimeWatcher.Stop();
+            _elapsedTimeWatcher.Print();
+            _isFinishedScanning = true;
+            this.BeginInvoke(() => ConsumeWorkResults());
+        }
+
+        private void CompareFoundFiles()
+        {
             if (_searchSettings.FileCompareMethod.Algorithm == FileCompareAlgorithm.ByName)
             {
                 var searchedGroups = Globals.DB.GetFilePathsByName();
@@ -120,11 +137,6 @@ namespace DuplicatesFinder
                     _progressBarData.Increment();
                 });
             }
-
-            _elapsedTimeWatcher.Stop();
-            _elapsedTimeWatcher.Print();
-            _isFinishedScanning = true;
-            this.BeginInvoke(() => ConsumeWorkResults());
         }
 
         private void buttonCancelSearch_Click(object sender, EventArgs e)
