@@ -8,7 +8,7 @@ namespace DuplicatesFinder
         [STAThread]
         static void Main()
         {
-            Globals.AppVersion = "1.7";
+            Globals.AppVersion = "1.8";
 
             ApplicationConfiguration.Initialize();
 
